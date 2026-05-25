@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio – Rafiana Stevi Turot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a26;
+    --sidebar-bg: #0e0e1a;
+    --accent: #7c6ef5;
+    --accent2: #a78bfa;
+    --accent3: #c4b5fd;
+    --cyan: #22d3ee;
+    --text: #e8e6f0;
+    --text-muted: #8884a8;
+    --border: rgba(124,110,245,0.18);
+    --glow: rgba(124,110,245,0.25);
+    --sidebar-w: 300px;
+    --overlay: rgba(0,0,0,0.6);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── HAMBURGER ── */
+  .hamburger {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    width: 46px;
+    height: 46px;
+    border: none;
+    background: var(--bg3);
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 0 0 1px var(--border), 0 4px 20px rgba(0,0,0,0.4);
+    transition: box-shadow 0.3s, background 0.3s;
+  }
+  .hamburger:hover {
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--glow);
+  }
+  .hamburger span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: all 0.35s cubic-bezier(.77,0,.175,1);
+    transform-origin: center;
+  }
+  .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.active span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── OVERLAY ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    z-index: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.active { opacity: 1; pointer-events: all; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    z-index: 600;
+    transform: translateX(-100%);
+    transition: transform 0.45s cubic-bezier(.77,0,.175,1);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  /* sidebar top glow line */
+  .sidebar::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--cyan), transparent);
+  }
+
+  /* ── SIDEBAR PROFILE AREA ── */
+  .sidebar-header {
+    padding: 50px 24px 28px;
+    text-align: center;
+    position: relative;
+  }
+
+  .profile-ring {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    margin: 0 auto 16px;
+    position: relative;
+    box-shadow: 0 0 30px var(--glow);
+  }
+  .profile-ring-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--bg2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .profile-ring-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .profile-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border-radius: 50%;
+    font-size: 36px;
+    color: var(--accent3);
+  }
+
+  /* upload overlay on profile */
+  .profile-upload-btn {
+    position: absolute;
+    bottom: 0; right: calc(50% - 55px);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--sidebar-bg);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    color: #fff;
+    transition: background 0.2s;
+    z-index: 10;
+  }
+  .profile-upload-btn:hover { background: var(--cyan); }
+  #photoInput { display: none; }
+
+  .sidebar-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--text);
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+  }
+  .sidebar-role {
+    font-size: 12px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 500;
+  }
+
+  /* ── SIDEBAR DIVIDER ── */
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 20px;
+  }
+
+  /* ── NAV ── */
+  .sidebar-nav {
+    padding: 20px 16px;
+    flex: 1;
+  }
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--text-muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.25s;
+    margin-bottom: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-link::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+    transition: height 0.25s;
+  }
+  .nav-link:hover, .nav-link.active {
+    color: var(--text);
+    background: rgba(124,110,245,0.1);
+  }
+  .nav-link:hover::before, .nav-link.active::before { height: 60%; }
+  .nav-link i { width: 18px; text-align: center; font-size: 14px; color: var(--accent2); }
+
+  /* ── SIDEBAR FOOTER ── */
+  .sidebar-footer {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .sidebar-footer span { color: var(--accent3); font-weight: 600; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HERO / HOME SECTION ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ambient glow blobs */
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,110,245,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatBlob 8s ease-in-out infinite;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(34,211,238,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatBlob 10s ease-in-out infinite reverse;
+  }
+  @keyframes floatBlob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.05); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,110,245,0.1);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--accent3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.5s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 var(--glow); }
+    50% { box-shadow: 0 0 0 5px transparent; }
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(40px, 10vw, 78px);
+    line-height: 1;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent3) 50%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 12px;
+    animation: fadeDown 0.8s 0.2s ease both;
+  }
+
+  .hero-desc {
+    max-width: 420px;
+    color: var(--text-muted);
+    margin: 32px auto 0;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.8;
+    animation: fadeDown 0.8s 0.3s ease both;
+  }
+
+  .hero-photo-large {
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    margin: 36px auto 0;
+    box-shadow: 0 0 50px var(--glow);
+    animation: fadeDown 0.8s 0.4s ease both;
+  }
+  .hero-photo-large-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: var(--bg3);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-photo-large-inner img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .hero-photo-large-inner .ph2 {
+    font-size: 60px;
+    color: var(--accent3);
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: fadeDown 0.8s 0.6s ease both;
+  }
+  .hero-scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollLine 1.5s ease infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 80px 24px;
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(28px, 6vw, 42px);
+    line-height: 1.1;
+    margin-bottom: 40px;
+    letter-spacing: -1px;
+  }
+  .section-title span { color: var(--accent2); }
+
+  /* ── ABOUT CARDS ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .info-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .info-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .info-card:hover { border-color: var(--accent); box-shadow: 0 8px 30px var(--glow); transform: translateY(-3px); }
+  .info-card:hover::before { transform: scaleX(1); }
+  .info-card-icon { font-size: 20px; color: var(--accent); margin-bottom: 10px; }
+  .info-card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 4px; }
+  .info-card-value { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 15px; color: var(--text); }
+
+  /* ── HOBBY ── */
+  .hobby-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hobby-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,110,245,0.08);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 18px;
+    font-size: 14px;
+    color: var(--accent3);
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .hobby-tag:hover {
+    background: rgba(124,110,245,0.2);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px var(--glow);
+  }
+
+  /* ── SOFTWARE ── */
+  .software-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+  }
+  .software-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 20px;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .software-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(124,110,245,0.08) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .software-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 40px var(--glow); }
+  .software-card:hover::after { opacity: 1; }
+  .software-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+  .software-name { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .software-type { font-size: 12px; color: var(--text-muted); }
+
+  /* ── EDUCATION TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 36px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--cyan), transparent);
+    border-radius: 2px;
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 40px;
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: slideIn 0.5s ease forwards;
+  }
+  .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+  .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+  .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+  .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+  @keyframes slideIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .timeline-dot {
+    position: absolute;
+    left: -32px; top: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--sidebar-bg);
+    box-shadow: 0 0 10px var(--glow);
+  }
+  .timeline-dot.current { background: var(--cyan); box-shadow: 0 0 15px rgba(34,211,238,0.4); }
+  .timeline-year {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .timeline-school {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .timeline-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .timeline-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .timeline-card:hover { border-color: var(--accent); box-shadow: 0 6px 24px var(--glow); }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+    position: relative;
+    z-index: 1;
+  }
+  .site-footer strong { color: var(--accent3); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .software-grid { grid-template-columns: repeat(3, 1fr); }
+    section { padding: 60px 20px; }
+    .hero { padding: 100px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HAMBURGER -->
+<button class="hamburger" id="hamburger" aria-label="Toggle Menu">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-header">
+    <div class="profile-ring">
+      <div class="profile-ring-inner" id="sidebarPhotoWrap">
+        <div class="profile-placeholder" id="sidebarPlaceholder">
+          <i class="fa-solid fa-user"></i>
+        </div>
+      </div>
+      <label class="profile-upload-btn" for="photoInput" title="Upload foto">
+        <i class="fa-solid fa-camera"></i>
+      </label>
+      <input type="file" id="photoInput" accept="image/*">
+    </div>
+    <div class="sidebar-name">Rafiana Stevi Turot</div>
+    <div class="sidebar-role">Mahasiswa</div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Menu</div>
+    <a href="#home" class="nav-link active" onclick="closeMenu()">
+      <i class="fa-solid fa-house"></i> Beranda
+    </a>
+    <a href="#about" class="nav-link" onclick="closeMenu()">
+      <i class="fa-solid fa-circle-user"></i> Tentang Saya
+    </a>
+    <a href="#hobby" class="nav-link" onclick="closeMenu()">
+      <i class="fa-solid fa-heart"></i> Hobby
+    </a>
+    <a href="#software" class="nav-link" onclick="closeMenu()">
+      <i class="fa-solid fa-laptop-code"></i> Software
+    </a>
+    <a href="#education" class="nav-link" onclick="closeMenu()">
+      <i class="fa-solid fa-graduation-cap"></i> Pendidikan
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    Untuk Memenuhi Tugas UTS<br>
+    <span>Interaksi Manusia dan Komputer</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HOME HERO -->
+  <section id="home" class="hero" style="max-width:100%; padding-top: 80px;">
+    <div class="hero-badge"><span class="dot"></span> Portfolio Pribadi</div>
+    <h1 class="hero-title">HOME</h1>
+    <p class="hero-sub">Portfolio Pribadi</p>
+
+    <div class="hero-photo-large">
+      <div class="hero-photo-large-inner" id="heroPhotoWrap">
+        <span class="ph2"><i class="fa-solid fa-user"></i></span>
+      </div>
+    </div>
+
+    <p class="hero-desc">
+      Halo! Saya <strong>Rafiana Stevi Turot</strong>, mahasiswi aktif di Universitas Sains dan Teknologi Jayapura yang antusias di bidang teknologi 
+    </p>
+
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      scroll
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-label">01 — Tentang Saya</div>
+    <h2 class="section-title">Kenali <span>Saya</span></h2>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fa-solid fa-id-card"></i></div>
+        <div class="info-card-label">Nama</div>
+        <div class="info-card-value">Rafiana Stevi Turot</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fa-solid fa-cake-candles"></i></div>
+        <div class="info-card-label">Umur</div>
+        <div class="info-card-value">19 Tahun</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fa-solid fa-briefcase"></i></div>
+        <div class="info-card-label">Pekerjaan</div>
+        <div class="info-card-value">Mahasiswa</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <div class="info-card-label">Alamat</div>
+        <div class="info-card-value">Jayapura, Papua</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOBBY -->
+  <section id="hobby">
+    <div class="section-label">02 — Hobby</div>
+    <h2 class="section-title">Apa yang <span>Saya Suka</span></h2>
+    <div class="hobby-grid">
+      <span class="hobby-tag"><i class="fa-solid fa-laptop"></i> Teknologi</span>
+      <span class="hobby-tag"><i class="fa-solid fa-palette"></i> Desain</span>
+      <span class="hobby-tag"><i class="fa-solid fa-music"></i> Musik</span>
+      <span class="hobby-tag"><i class="fa-solid fa-book"></i> Membaca</span>
+      <span class="hobby-tag"><i class="fa-solid fa-camera"></i> Fotografi</span>
+      <span class="hobby-tag"><i class="fa-solid fa-code"></i> Coding</span>
+    </div>
+  </section>
+
+  <!-- SOFTWARE -->
+  <section id="software">
+    <div class="section-label">03 — Software</div>
+    <h2 class="section-title">Tools yang <span>Saya Gunakan</span></h2>
+    <div class="software-grid">
+    <div class="software-card">
+  <span class="software-icon">💻</span>
+  <div class="software-name">Microsoft Word</div>
+  <div class="software-type">Mengetik Dokumen</div>
+</div>
+
+<div class="software-card">
+  <span class="software-icon">📊</span>
+  <div class="software-name">Microsoft Excel</div>
+  <div class="software-type">Mengolah Data</div>
+</div>
+
+<div class="software-card">
+  <span class="software-icon">🌐</span>
+  <div class="software-name">Internet</div>
+  <div class="software-type">Browsing & Pencarian</div>
+</div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="section-label">04 — Pendidikan</div>
+    <h2 class="section-title">Riwayat <span>Pendidikan</span></h2>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot current"></div>
+        <div class="timeline-card">
+          <div class="timeline-year">2024 – Sekarang</div>
+          <div class="timeline-school">Universitas Sains dan Teknologi Jayapura</div>
+          <div class="timeline-desc">Mahasiswi aktif, Program Studi Teknologi Informasi</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="timeline-year">2021 – 2024</div>
+          <div class="timeline-school">SMA SPVD</div>
+          <div class="timeline-desc">Sekolah Menengah Atas</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="timeline-year">2018 – 2021</div>
+          <div class="timeline-school">SMP SPVD</div>
+          <div class="timeline-desc">Sekolah Menengah Pertama</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="timeline-year">2012 – 2018</div>
+          <div class="timeline-school">SD YPPK Konja</div>
+          <div class="timeline-desc">Sekolah Dasar</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    © 2025 <strong>Rafiana Stevi Turot</strong> · Dibuat untuk Tugas UTS Interaksi Manusia dan Komputer
+  </footer>
+</main>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const sidebar   = document.getElementById('sidebar');
+  const overlay   = document.getElementById('overlay');
+
+  function openMenu() {
+    hamburger.classList.add('active');
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    hamburger.classList.remove('active');
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  hamburger.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  overlay.addEventListener('click', closeMenu);
+
+  // ── Active nav on scroll ──
+  const sections = document.querySelectorAll('section[id], .hero[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => observer.observe(s));
+
+  // ── Photo upload ──
+  const photoInput       = document.getElementById('photoInput');
+  const sidebarPhotoWrap = document.getElementById('sidebarPhotoWrap');
+  const sidebarPH        = document.getElementById('sidebarPlaceholder');
+  const heroPhotoWrap    = document.getElementById('heroPhotoWrap');
+
+  photoInput.addEventListener('change', function () {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const src = e.target.result;
+
+      // sidebar
+      sidebarPhotoWrap.innerHTML = `<img src="${src}" alt="Foto Profil">`;
+
+      // hero
+      heroPhotoWrap.innerHTML = `<img src="${src}" alt="Foto Profil" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+</body>
+</html>
